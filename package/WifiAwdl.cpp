@@ -49,6 +49,9 @@ extern "C" errno_t ifnet_notice_node_presence(ifnet_t ifp, struct sockaddr *sa, 
                                               u_int8_t srvinfo[48]);
 extern "C" errno_t ifnet_notice_node_absence(ifnet_t ifp, struct sockaddr *sa);
 
+/* QcaBluetooth does not export this yet: keep AWDL/BT coexistence neutral. */
+extern "C" __attribute__((weak)) void sheng_bt_set_awdl_coex(int on) { (void)on; }
+
 namespace {
 
 struct apple80211req_awdl {
