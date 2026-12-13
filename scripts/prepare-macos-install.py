@@ -17,12 +17,34 @@ from unixnu.ipsw import Ipsw
 from unixnu.userdata import disk_blocks, image_size
 
 
+def pin_ath12k_sources():
+    """Select the locked FreeBSD tree before the WiFi fetch.
+
+    tools/fetch-sources.py clones the releng/15.1 tip and then requires HEAD to equal the
+    lock's commit; once the branch advances that check can never pass on a fresh tree.
+    Fetch exactly the locked commit into a shallow checkout instead."""
+    deps = DEVICE / 'drivers/Ath12kWifi/deps/freebsd'
+    pin = '95719d8a895bf8170851e9844d9b4092b1d2b6fe'
+    if not (deps / '.git').exists():
+        deps.mkdir(parents=True, exist_ok=True)
+        subprocess.run(['git', 'init', '-q', str(deps)], check=True)
+        subprocess.run(['git', '-C', str(deps), 'remote', 'add', 'origin',
+                        'https://github.com/freebsd/freebsd-src.git'], check=True)
+        subprocess.run(['git', '-C', str(deps), 'fetch', '-q', '--depth', '1', 'origin', pin], check=True)
+        subprocess.run(['git', '-C', str(deps), 'checkout', '-q', 'FETCH_HEAD'], check=True)
+    head = subprocess.check_output(['git', '-C', str(deps), 'rev-parse', 'HEAD'], text=True).strip()
+    if head != pin:
+        subprocess.run(['git', '-C', str(deps), 'fetch', '-q', '--depth', '1', 'origin', pin], check=True)
+        subprocess.run(['git', '-C', str(deps), 'checkout', '-q', '--force', pin], check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reuse-policies', action='store_true', help='use the selected profile\'s signed root headers and public key')
     args = parser.parse_args()
     subprocess.run([sys.executable, str(DEVICE / 'scripts/extract-files.py'),
                     '--device', str(DEVICE)], check=True)
+    pin_ath12k_sources()
     subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] /
                                       'drivers/Ath12kWifi/tools/fetch-sources.py')], check=True)
     ctx = Context(cli_parser().parse_args(['build', 'kernel', '-D', str(Path(__file__).resolve().parents[1]),
