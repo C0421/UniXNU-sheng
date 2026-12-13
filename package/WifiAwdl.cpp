@@ -158,7 +158,7 @@ void opsCountryGet(void *, char cc[3]) {
   }
   if (best == -200) {
     char fw[3] = { 'X', 'X', '\0' };
-    nw_wifi_country_get(fw);
+    /* Ath12kWifi does not export nw_wifi_country_get(); keep the unknown "XX" fallback. */
     if (fw[0] >= 'A' && fw[0] <= 'Z' && fw[1] >= 'A' && fw[1] <= 'Z') {
       cc[0] = fw[0];
       cc[1] = fw[1];
