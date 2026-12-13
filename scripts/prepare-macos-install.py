@@ -32,6 +32,9 @@ def pin_ath12k_sources():
                         'https://github.com/freebsd/freebsd-src.git'], check=True)
         subprocess.run(['git', '-C', str(deps), 'fetch', '-q', '--depth', '1', 'origin', pin], check=True)
         subprocess.run(['git', '-C', str(deps), 'checkout', '-q', 'FETCH_HEAD'], check=True)
+    subprocess.run(['git', '-C', str(deps), 'sparse-checkout', 'init', '--cone'], check=False)
+    subprocess.run(['git', '-C', str(deps), 'sparse-checkout', 'add', '--skip-checks',
+                    'sys/compat/linuxkpi', 'sys/net80211', 'sys/sys'], check=False)
     head = subprocess.check_output(['git', '-C', str(deps), 'rev-parse', 'HEAD'], text=True).strip()
     if head != pin:
         subprocess.run(['git', '-C', str(deps), 'fetch', '-q', '--depth', '1', 'origin', pin], check=True)
